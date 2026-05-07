@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kos Keeper — Tebet & Setiabudi</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">Kos<span>Keeper</span></div>
+    <div class="header-right">
+      <button class="btn btn-outline" onclick="openAddModal()">+ Tambah Kos</button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-label">Tebet &amp; Setiabudi · Jakarta Selatan</div>
+    <h1>Cari kos yang<br><em>paling worth it.</em></h1>
+    <p>Database pribadi kos-kosan sekitar area Tebet dan Setiabudi. Lihat rating, harga, dan fasilitas dengan mudah.</p>
+    <div class="stats-bar" id="statsBar">
+      <div class="stat"><span class="stat-num" id="statTotal">—</span><span class="stat-label">Total Kos</span></div>
+      <div class="stat"><span class="stat-num" id="statTebet">—</span><span class="stat-label">Area Tebet</span></div>
+      <div class="stat"><span class="stat-num" id="statSetiabudi">—</span><span class="stat-label">Area Setiabudi</span>
+      </div>
+      <div class="stat"><span class="stat-num" id="statAvgPrice">—</span><span class="stat-label">Harga Rata-rata</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5" />
+        <path d="M11 11L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      </svg>
+      <input type="text" id="searchInput" placeholder="Cari nama kos atau alamat..." oninput="applyFilters()" />
+    </div>
+    <select id="areaFilter" onchange="applyFilters()">
+      <option value="">Semua Area</option>
+    </select>
+    <select id="typeFilter" onchange="applyFilters()">
+      <option value="">Semua Tipe</option>
+      <option value="Putri">Putri</option>
+      <option value="Putra">Putra</option>
+      <option value="Campur">Campur</option>
+    </select>
+    <select id="sortFilter" onchange="applyFilters()">
+      <option value="rating">Sort: Rating</option>
+      <option value="price_asc">Harga: yang palingMurah</option>
+      <option value="price_desc">Harga: yang paling Mahal</option>
+      <option value="name">Nama A–Z</option>
+    </select>
+  </div>
+
+  <!-- FILTER CHIPS (price range) -->
+  <div class="filter-chips" id="priceChips">
+    <span class="chip active" data-min="0" data-max="99999999" onclick="selectChip(this)">Semua Harga</span>
+    <span class="chip" data-min="0" data-max="2000000" onclick="selectChip(this)">≤ 2jt</span>
+    <span class="chip" data-min="2000001" data-max="2500000" onclick="selectChip(this)">2jt – 2,5jt</span>
+    <span class="chip" data-min="2500001" data-max="3000000" onclick="selectChip(this)">2,5jt – 3jt</span>
+    <span class="chip" data-min="3000001" data-max="99999999" onclick="selectChip(this)">> 3jt</span>
+  </div>
+
+  <!-- RESULTS INFO -->
+  <div class="results-info" id="resultsInfo"></div>
+
+  <!-- KOS GRID (rendered by app.js) -->
+  <div class="grid" id="kosGrid"></div>
+
+  <!-- ADD MODAL -->
+  <div class="overlay" id="addOverlay" onclick="closeModalIfOutside(event, 'addOverlay')">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Tambah Kos Baru</div>
+        <button class="close-btn" onclick="closeAddModal()">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label>Nama Kos *</label>
+        <input class="form-input" id="f_nama" placeholder="Kos Melati Tebet" type="text" />
+      </div>
+      <div class="form-group">
+        <label>Alamat *</label>
+        <input class="form-input" id="f_alamat" placeholder="Jl. Tebet Timur Dalam No. 1" type="text" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Harga / Bulan *</label>
+          <input class="form-input" id="f_harga" placeholder="2000000" type="number" />
+        </div>
+        <div class="form-group">
+          <label>Tipe Kos</label>
+          <select class="form-input" id="f_tipe">
+            <option value="Putri">Putri</option>
+            <option value="Putra">Putra</option>
+            <option value="Campur">Campur</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Area / Lokasi</label>
+        <input class="form-input" id="f_area" placeholder="Tebet" type="text" />
+      </div>
+      <div class="form-group">
+        <label>Nomor HP (format wa.me)</label>
+        <input class="form-input" id="f_hp" placeholder="wa.me/628123456789" type="text" />
+      </div>
+      <div class="form-group">
+        <label>Link Foto / Video</label>
+        <input class="form-input" id="f_foto" placeholder="https://..." type="text" />
+      </div>
+      <div class="form-group">
+        <label>Catatan</label>
+        <input class="form-input" id="f_note" placeholder="Kamarnya kecil, view bagus, dll..." type="text" />
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" style="flex:1" onclick="closeAddModal()">Batal</button>
+        <button class="btn" style="flex:2" onclick="addKos()">Simpan Kos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div class="overlay" id="detailOverlay" onclick="closeModalIfOutside(event, 'detailOverlay')">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="detailTitle">Detail Kos</div>
+        <button class="close-btn" onclick="closeDetailModal()">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast"></div>
+
+  <!-- JavaScript -->
+  <script src="app.js"></script>
+</body>
+
+</html>
